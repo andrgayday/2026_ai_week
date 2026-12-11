@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.venv/
+.uv-cache/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+/data/
+materials/Критерии проекта.json
+materials/Описание проекта.doc
+materials/Описание проекта.md
+materials/Приложение 1.docx
+materials/Проверка эфирной справки.csv
+materials/Эфирная_справка.docx
+materials/scan.pdf

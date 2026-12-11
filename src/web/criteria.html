@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Проверка видео</title>
+    <link rel="stylesheet" href="/static/workspace.css">
+    <script type="module" src="/static/workspace.js"></script>
+</head>
+<body>
+    <header class="masthead">
+        <div class="frame bar">
+            <a class="brand" href="/projects"><span class="brand-mark" aria-hidden="true"></span>Проверка видео</a>
+        </div>
+    </header>
+
+    <main class="frame workspace">
+        <nav id="breadcrumbs" class="breadcrumbs" aria-label="Навигация по проекту" hidden><ol></ol></nav>
+        <header class="page-heading" id="page-heading" hidden>
+            <div>
+                <h1 id="page-title"></h1>
+                <p id="page-description" hidden></p>
+            </div>
+            <div class="page-actions" id="page-actions"></div>
+        </header>
+        <p id="page-status" role="status"></p>
+        <nav id="note-navigation" class="note-navigation" aria-label="Разделы эфирной записки" hidden></nav>
+        <div id="record-detail" hidden></div>
+
+        <dialog id="material-dialog" aria-labelledby="material-dialog-title">
+            <header class="dialog-heading">
+                <h2 id="material-dialog-title"></h2>
+                <button class="close" type="button" aria-label="Закрыть" id="close-material-dialog">×</button>
+            </header>
+            <p id="material-choice-description" class="material-note muted"></p>
+            <form id="material-form">
+                <div class="form-fields">
+                    <label class="field file-field"><span>Видео</span>
+                        <input type="file" id="material-file" accept="video/*,.mp4,.mov,.webm,.mkv,.avi,.m4v,.ts" required>
+                    </label>
+                    <div id="dialog-video-preview" hidden></div>
+                </div>
+                <footer class="dialog-actions">
+                    <button class="button primary" type="submit" id="process-material" disabled>Обработать видео</button>
+                </footer>
+            </form>
+            <section class="content-panel" id="material-result" aria-labelledby="material-result-title" hidden>
+                <div class="detail-heading">
+                    <div>
+                        <h2 id="material-result-title" tabindex="-1">Проверка видео</h2>
+                        <p id="material-result-source" class="muted"></p>
+                    </div>
+                    <div class="material-heading-actions">
+                        <button class="button" id="reset-material-check" type="button" hidden>Сбросить проверку</button>
+                        <button class="button primary" id="compare-material" type="button" disabled>Сравнить с описанием</button>
+                    </div>
+                </div>
+                <p id="material-comparison-status" class="muted" role="status"></p>
+                <section id="material-comparison" class="detail-section" aria-label="Результат сравнения" aria-live="polite" hidden></section>
+                <div id="result-video-preview" class="detail-section" hidden></div>
+                <section id="video-description" class="detail-section" aria-labelledby="video-description-title" hidden>
+                    <div class="transcript-heading">
+                        <h3 id="video-description-title">Общее описание видео</h3>
+                        <button class="button" id="describe-video" type="button" aria-describedby="video-description-source">Получить описание</button>
+                    </div>
+                    <p class="form-status" id="video-description-source">Выбранные кадры и распознанная речь отправляются в Yandex AI Studio.</p>
+                    <p class="form-status" id="video-description-status" role="status"></p>
+                    <p id="video-description-text" hidden></p>
+                </section>
+                <section class="detail-section" id="visual-blocks" aria-labelledby="visual-blocks-title">
+                    <h3 id="visual-blocks-title">Визуальные блоки</h3>
+                    <p class="form-status" id="visual-blocks-status" role="status"></p>
+                    <progress id="visual-blocks-progress" max="100" aria-label="Поиск визуальных блоков" hidden></progress>
+                    <ol id="visual-blocks-list" class="visual-blocks-list" hidden></ol>
+                    <p class="form-status" id="visual-frame-status" role="status"></p>
+                </section>
+                <section class="detail-section" id="material-transcript" aria-labelledby="transcript-title">
+                    <div class="transcript-heading">
+                        <h3 id="transcript-title">Расшифровка</h3>
+                        <label class="field transcript-mode" id="transcript-options" hidden>
+                            <span>Таймкоды</span>
+                            <select id="transcript-mode">
+                                <option value="segments">По фрагментам речи</option>
+                                <option value="words">По словам</option>
+                            </select>
+                        </label>
+                    </div>
+                    <p class="form-status" id="transcript-status" role="status"></p>
+                    <ol id="transcript-list" class="speech-list"></ol>
+                </section>
+            </section>
+        </dialog>
+
+        <dialog id="material-batch-dialog" aria-labelledby="material-batch-title">
+            <header class="dialog-heading">
+                <h2 id="material-batch-title">Загрузка видео</h2>
+                <button class="close" type="button" aria-label="Закрыть" id="material-batch-close">×</button>
+            </header>
+            <form id="material-batch-form">
+                <div class="form-fields">
+                    <label class="field file-field">
+                        <span>Видеофайлы</span>
+                        <input type="file" id="material-batch-files" accept="video/*,.mp4,.mov,.webm,.mkv,.avi,.m4v,.ts" multiple aria-describedby="material-batch-hint">
+                    </label>
+                    <p class="form-status" id="material-batch-hint">Укажите номер сюжета в имени файла, например «03_Туризм.mp4». Проверьте привязку перед запуском.</p>
+                    <div class="table-scroll" id="material-batch-list" role="region" aria-label="Привязка видео к сюжетам" tabindex="0" hidden>
+                        <table id="material-batch-table">
+                            <thead><tr><th scope="col">Видео</th><th scope="col">Сюжет</th><th scope="col">Статус</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <p class="form-status" id="material-batch-status" role="status"></p>
+                </div>
+                <footer class="dialog-actions">
+                    <button class="button" type="button" id="material-batch-stop" hidden>Остановить после текущего</button>
+                    <button class="button primary" type="submit" id="material-batch-submit" disabled>Проверить видео</button>
+                </footer>
+            </form>
+        </dialog>
+    </main>
+
+    <dialog id="record-dialog" aria-labelledby="dialog-title">
+        <form id="record-form">
+            <header class="dialog-heading">
+                <h2 id="dialog-title"></h2>
+                <button class="close" type="button" aria-label="Закрыть" id="close-dialog">×</button>
+            </header>
+            <div class="form-fields">
+                <div class="form-row" id="project-fields">
+                    <label class="field"><span id="name-label"></span>
+                        <input id="record-name" name="name" maxlength="160" required autofocus>
+                    </label>
+                    <label class="field year-field" id="year-field"><span>Год проекта</span>
+                        <input name="year" type="number" min="1900" max="9999" step="1" placeholder="2026" required>
+                    </label>
+                </div>
+                <div class="form-row" id="note-fields" hidden>
+                    <label class="field"><span>Месяц</span>
+                        <select name="month" required></select>
+                    </label>
+                    <label class="field"><span>Уточнение к названию <small class="muted">(необязательно)</small></span>
+                        <input name="note_title" maxlength="130">
+                    </label>
+                </div>
+                <label class="field file-field"><span id="file-label"></span>
+                    <input type="file" id="source-file" accept=".txt,.md,.markdown,.docx">
+                </label>
+                <label class="field"><span id="source-label"></span>
+                    <textarea id="source-text" name="text" rows="8" maxlength="24000" required></textarea>
+                </label>
+                <p class="form-status" id="form-status" role="status"></p>
+            </div>
+            <footer class="dialog-actions">
+                <button class="button" type="button" id="cancel-dialog">Отмена</button>
+                <button class="button primary" type="submit" id="submit-record"></button>
+            </footer>
+        </form>
+    </dialog>
+
+    <template id="video-preview-template">
+        <div class="video-preview">
+            <video playsinline preload="auto" aria-label="Предпросмотр видео"></video>
+            <div class="video-preview-controls">
+                <button class="button" type="button" disabled>Воспроизвести</button>
+                <input type="range" min="0" max="0" value="0" step="0.01" aria-label="Позиция в видео" disabled>
+                <span class="video-preview-time" aria-hidden="true">00:00 / 00:00</span>
+            </div>
+            <p class="video-preview-caption" hidden></p>
+            <p class="form-status" role="status"></p>
+        </div>
+    </template>
+</body>
+</html>
