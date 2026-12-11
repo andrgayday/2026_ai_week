@@ -4,20 +4,21 @@
 
 ## Запуск
 
-Для приложения нужны Python 3.11 или новее и uv. Для запросов к Yandex AI Studio нужны ключ и ID каталога. Сервисному аккаунту нужна роль `ai.languageModels.user`, ключу — область действия `yc.ai.foundationModels.execute`. [Установка uv](https://docs.astral.sh/uv/getting-started/installation/) · [Доступ к Completions API](https://aistudio.yandex.ru/ru/docs/ai-studio/operations/generation/completions-basic) · [Как узнать ID каталога](https://yandex.cloud/ru/docs/resource-manager/operations/folder/get-id)
+Для запуска нужны Python 3.11 или новее, uv и make. Для запросов к Yandex AI Studio нужны ключ и ID каталога. Сервисному аккаунту нужна роль `ai.languageModels.user`, ключу — область действия `yc.ai.foundationModels.execute`. [Установка uv](https://docs.astral.sh/uv/getting-started/installation/) · [Доступ к Completions API](https://aistudio.yandex.ru/ru/docs/ai-studio/operations/generation/completions-basic) · [Как узнать ID каталога](https://yandex.cloud/ru/docs/resource-manager/operations/folder/get-id)
 
-Из корня проекта создайте `.env` и установите зависимости.
+При первом запуске из корня проекта создайте `.env` и установите зависимости.
 
 ```bash
-[ -f .env ] || cp .env.example .env
-uv sync --locked
+make setup
 ```
 
 Заполните `YANDEX_API_KEY` и `YANDEX_FOLDER_ID` в `.env`. Для распознавания видео подготовьте локальное окружение GigaAM по инструкции ниже. Затем запустите приложение.
 
 ```bash
-uv run uvicorn src.entrypoint.api:app --reload
+make run
 ```
+
+Команда `make` также запускает сервер с автоперезагрузкой. Чтобы выбрать другой порт, выполните `make run PORT=8080`.
 
 Главная страница открывает список годовых проектов. [Приложение](http://127.0.0.1:8000/) · [Swagger UI](http://127.0.0.1:8000/docs)
 
